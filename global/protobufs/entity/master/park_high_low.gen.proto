@@ -1,7 +1,6 @@
 syntax = "proto3";
 
 import "entity/master/options/master.proto";
-import "enums/resource_type.gen.proto";
 
 package entity.master;
 
@@ -12,8 +11,6 @@ message ParkHighLow {
 	option (options.master.table) = true;
 
 	string id = 1 [(options.master.pk) = true];
-	.enums.ResourceType consumption_resource_type = 3;
-	string consumption_resource_id = 4;
 	int64 consumption_quantity = 5;
 	int64 max_reward_quantity = 6;
 	int64 daily_max_reward_quantity = 7;

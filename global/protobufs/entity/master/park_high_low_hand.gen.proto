@@ -1,7 +1,6 @@
 syntax = "proto3";
 
 import "entity/master/options/master.proto";
-import "enums/park_high_low_hand_appeal_type.gen.proto";
 import "enums/park_high_low_hand_type.gen.proto";
 
 package entity.master;
@@ -16,5 +15,4 @@ message ParkHighLowHand {
 	.enums.ParkHighLowHandType type = 2 [(options.master.pk) = true];
 	string name_lang_id = 3 [(options.master.fk) = "LangParkHighLowHand:id"];
 	int64 reward_quantity_up_permil_multiply = 4 [(options.master.optional) = true];
-	.enums.ParkHighLowHandAppealType appeal_type = 5 [(options.master.optional) = true];
 }

@@ -3,6 +3,7 @@ syntax = "proto3";
 import "buf/validate/validate.proto";
 import "entity/master/options/master.proto";
 import "enums/cheat_feature_type.gen.proto";
+import "enums/game_screen_type.gen.proto";
 import "enums/music_startup_notification_type.gen.proto";
 import "enums/park_banner_type.gen.proto";
 import "enums/park_mission_action_type.gen.proto";
@@ -57,6 +58,17 @@ message ParkEnterResponse {
 		string view_condition_group_id = 2 [(options.master.fk) = "Condition:group_id", (options.master.optional) = true];
 	}
 
+	message PaymentBanner {
+		string payment_banner_id = 1;
+		repeated .enums.GameScreenType game_screen_types = 2 [(options.zap.hidden) = true];
+		string asset_id = 3;
+		int64 start_time = 4 [(options.zap.hidden) = true];
+		int64 end_time = 5 [(options.zap.hidden) = true];
+		int64 priority = 6 [(options.zap.hidden) = true];
+		string condition_group_id = 7 [(options.master.fk) = "Condition:group_id", (options.master.optional) = true];
+		string external_url = 8;
+	}
+
 	message MusicStartupNotification {
 		string id = 1;
 		.enums.MusicStartupNotificationType type = 2;
@@ -75,6 +87,7 @@ message ParkEnterResponse {
 	repeated ParkEnterResponse.MusicStartupNotification music_startup_notifications = 4 [(options.zap.hidden) = true];
 	ParkEnterResponse.MaintenanceNoticeInfo maintenance_notice_info = 5 [(options.zap.hidden) = true];
 	repeated .enums.CheatFeatureType cheat_feature_restriction_types = 6;
+	repeated ParkEnterResponse.PaymentBanner payment_banners = 7;
 	common.Response common_response = 9999;
 }
 

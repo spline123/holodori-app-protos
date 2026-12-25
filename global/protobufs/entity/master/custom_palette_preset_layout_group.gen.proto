@@ -21,7 +21,6 @@ message CustomPalettePresetLayoutGroup {
 	}
 
 	string id = 1 [(options.master.pk) = true];
-	string name_lang_id = 2 [(options.master.fk) = "LangCustomPalettePresetLayoutGroup:id"];
 	int32 order = 999;
 	repeated CustomPalettePresetLayoutGroup.CustomPalettePresetLayout custom_palette_preset_layouts = 1000 [(options.master.optional) = true];
 }
