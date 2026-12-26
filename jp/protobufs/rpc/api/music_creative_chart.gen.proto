@@ -2,6 +2,7 @@ syntax = "proto3";
 
 import "buf/validate/validate.proto";
 import "common/live.gen.proto";
+import "common/music_creative_chart.gen.proto";
 import "enums/live_result_type.gen.proto";
 import "enums/music_creative_chart_complain_category_type.gen.proto";
 import "enums/music_creative_chart_file_type.gen.proto";
@@ -85,6 +86,7 @@ message MusicCreativeChartUpdateRequest {
 	repeated string music_creative_chart_tag_ids = 5 [(buf.validate.field).repeated.unique = true, (buf.validate.field).repeated.items.string.min_bytes = 1];
 	.enums.MusicCreativeChartPublishType publish_type = 6 [(buf.validate.field).enum.defined_only = true, (buf.validate.field).enum.not_in = 0];
 	.enums.MusicCreativeChartQuoteAllowType quote_allow_type = 7 [(buf.validate.field).enum.defined_only = true, (buf.validate.field).enum.not_in = 0];
+	string creator_comment = 8;
 	bool is_publish = 100;
 }
 
@@ -92,6 +94,7 @@ message MusicCreativeChartEditSettingRequest {
 	string music_creative_chart_id = 1 [(buf.validate.field).string.min_bytes = 1];
 	.enums.MusicCreativeChartPublishType publish_type = 2 [(buf.validate.field).enum.defined_only = true, (buf.validate.field).enum.not_in = 0];
 	.enums.MusicCreativeChartQuoteAllowType quote_allow_type = 3 [(buf.validate.field).enum.defined_only = true, (buf.validate.field).enum.not_in = 0];
+	string creator_comment = 4;
 }
 
 message MusicCreativeChartDeleteRequest {
@@ -113,9 +116,13 @@ message MusicCreativeChartComplainRequest {
 	string message = 3 [(buf.validate.field).string.min_bytes = 1];
 }
 
+message MusicCreativeChartListOwnRequest {
+	repeated string room_member_public_user_ids = 1 [(buf.validate.field).repeated.unique = true, (buf.validate.field).repeated.items.string.min_bytes = 1];
+}
+
 message MusicCreativeChartListOwnResponse {
 	message OwnChartInfo {
-		common.MusicCreativeChartInfo chart_info = 1;
+		.common.MusicCreativeChartInfo chart_info = 1;
 		string chart_file_url = 2;
 		bool is_thumbnail_image_enabled = 3;
 		.enums.MusicCreativeChartQuoteAllowType quote_allow_type = 4;
@@ -133,7 +140,7 @@ message MusicCreativeChartListNewerRequest {
 }
 
 message MusicCreativeChartListNewerResponse {
-	repeated common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
@@ -142,7 +149,7 @@ message MusicCreativeChartListFavoriteRequest {
 }
 
 message MusicCreativeChartListFavoriteResponse {
-	repeated common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
@@ -151,7 +158,7 @@ message MusicCreativeChartListPlayHistoryRequest {
 }
 
 message MusicCreativeChartListPlayHistoryResponse {
-	repeated common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
@@ -165,22 +172,23 @@ message MusicCreativeChartListByFriendRequest {
 }
 
 message MusicCreativeChartListByFriendResponse {
-	repeated common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
 message MusicCreativeChartListByCreatorResponse {
-	repeated common.MusicCreativeChartInfo chart_infos = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfo chart_infos = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
 message MusicCreativeChartGetByMusicCreativeChartIdRequest {
 	string music_creative_chart_id = 1 [(buf.validate.field).string.min_bytes = 1];
 	bool is_quote_allowed_only = 2;
+	repeated string room_member_public_user_ids = 3 [(buf.validate.field).repeated.unique = true, (buf.validate.field).repeated.items.string.min_bytes = 1];
 }
 
 message MusicCreativeChartGetByMusicCreativeChartIdResponse {
-	common.MusicCreativeChartInfo chart_info = 1;
+	.common.MusicCreativeChartInfo chart_info = 1;
 	common.Response common_response = 9999;
 }
 
@@ -189,7 +197,7 @@ message MusicCreativeChartListPopularRequest {
 }
 
 message MusicCreativeChartListPopularResponse {
-	repeated common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
+	repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1 [(options.zap.hidden) = true];
 	common.Response common_response = 9999;
 }
 
@@ -244,6 +252,7 @@ message MusicCreativeChartFinishLiveSingleRequest {
 message MusicCreativeChartRetryLiveSingleRequest {
 	.common.LiveBaseResult result = 1;
 	int64 progress_millisecond = 2 [(buf.validate.field).int64.gte = 0];
+	bool is_auto_retry = 3;
 }
 
 message MusicCreativeChartRetryLiveSingleResponse {
@@ -254,6 +263,20 @@ message MusicCreativeChartRetryLiveSingleResponse {
 message MusicCreativeChartRetireLiveSingleRequest {
 	.common.LiveBaseResult result = 1;
 	int64 progress_millisecond = 2 [(buf.validate.field).int64.gte = 0];
+}
+
+message MusicCreativeChartStartPracticeRequest {
+	string music_creative_chart_id = 1 [(buf.validate.field).string.min_bytes = 1];
+	string music_mv_category_id = 2;
+}
+
+message MusicCreativeChartStartPracticeResponse {
+	string chart_file_url = 1;
+	common.Response common_response = 9999;
+}
+
+message MusicCreativeChartFinishPracticeRequest {
+	int64 normal_speed_played_millisecond = 1 [(buf.validate.field).int64.gte = 0];
 }
 
 message MusicCreativeChartStartPreviewRequest {
@@ -319,6 +342,10 @@ message MusicCreativeChartComplainResponse {
 }
 
 message MusicCreativeChartRetireLiveSingleResponse {
+	common.Response common_response = 9999;
+}
+
+message MusicCreativeChartFinishPracticeResponse {
 	common.Response common_response = 9999;
 }
 
@@ -413,7 +440,7 @@ service MusicCreativeChart {
 		option (options.check_option.error).error_codes = ERROR_CODE_MUSIC_CREATIVE_CHART_COMPLAIN_COUNT_RATE_LIMIT_EXCEEDED;
 	}
 
-	rpc ListOwn (.google.protobuf.Empty) returns (.rpc.api.MusicCreativeChartListOwnResponse) {
+	rpc ListOwn (.rpc.api.MusicCreativeChartListOwnRequest) returns (.rpc.api.MusicCreativeChartListOwnResponse) {
 		option (google.api.http).post = "/MusicCreativeChart/ListOwn";
 		option (google.api.http).body = "*";
 		option (options.check_option.check).enabled_response_cache = true;
@@ -513,6 +540,21 @@ service MusicCreativeChart {
 
 	rpc RetireLiveSingle (.rpc.api.MusicCreativeChartRetireLiveSingleRequest) returns (.rpc.api.MusicCreativeChartRetireLiveSingleResponse) {
 		option (google.api.http).post = "/MusicCreativeChart/RetireLiveSingle";
+		option (google.api.http).body = "*";
+		option (options.check_option.check).disabled_master_version = true;
+		option (options.check_option.check).enabled_response_cache = true;
+		option (options.check_option.check).enabled_request_signature = true;
+	}
+
+	rpc StartPractice (.rpc.api.MusicCreativeChartStartPracticeRequest) returns (.rpc.api.MusicCreativeChartStartPracticeResponse) {
+		option (google.api.http).post = "/MusicCreativeChart/StartPractice";
+		option (google.api.http).body = "*";
+		option (options.check_option.check).enabled_response_cache = true;
+		option (options.check_option.error).error_codes = ERROR_CODE_MUSIC_CREATIVE_CHART_NOT_FOUND;
+	}
+
+	rpc FinishPractice (.rpc.api.MusicCreativeChartFinishPracticeRequest) returns (.rpc.api.MusicCreativeChartFinishPracticeResponse) {
+		option (google.api.http).post = "/MusicCreativeChart/FinishPractice";
 		option (google.api.http).body = "*";
 		option (options.check_option.check).disabled_master_version = true;
 		option (options.check_option.check).enabled_response_cache = true;

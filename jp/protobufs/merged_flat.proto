@@ -524,12 +524,48 @@ message common {
 		optional .enums.LiveMultiMusicSelectionType selection_type = 3;
 	}
 
+	message LiveVersusUserSelectedMusic {
+		optional string user_id = 1;
+		optional string music_id = 2;
+		optional string music_creative_chart_id = 3;
+		optional .enums.LiveMultiMusicSelectionType selection_type = 4;
+	}
+
 	message MasterTagPack {
 		optional string type = 1;
 		optional string file_name = 2;
 		optional int32 file_size = 3;
 		optional string crypto_key = 4;
 		optional string download_url = 5;
+	}
+
+	message MusicCreativeChartInfo {
+		optional string music_creative_chart_id = 1;
+		optional string music_id = 2;
+		optional string creator_user_name = 3;
+		optional bool is_favorite = 4;
+		optional string title = 5;
+		optional string thumbnail_image_url = 6;
+		optional int32 difficulty_value = 7;
+		repeated .enums.MusicCreativeChartType chart_types = 8;
+		repeated string music_creative_chart_tag_ids = 9;
+		optional int32 full_combo_note_count = 10;
+		optional int32 normal_note_count = 11;
+		optional int32 flick_note_count = 12;
+		optional int32 long_note_count = 13;
+		optional int64 like_count = 14;
+		optional int64 play_count = 15;
+		optional .enums.MusicCreativeChartPublishType publish_type = 16;
+		optional .enums.LiveResultType live_result_type = 17;
+		optional string preview_image_url = 18;
+		optional bool is_own = 19;
+		optional string creator_comment = 20;
+		optional bool is_playable = 21;
+	}
+
+	message MusicCreativeChartInfoMusicGrouping {
+		optional string music_id = 1;
+		repeated .common.MusicCreativeChartInfo chart_infos = 2;
 	}
 
 	message Reward {
@@ -575,6 +611,22 @@ message dto {
 			optional bool is_fever_succeeded = 3;
 			optional bool is_auto_play_allowed = 4;
 			optional .enums.LiveMultiMusicSelectionType picked_music_selection_type = 5;
+		}
+
+		message LiveVersusResult {
+			message UserResult {
+				optional .enums.MusicDifficultyType music_difficulty_type = 1;
+				optional .common.LiveBaseResult result = 2;
+				optional int64 survival_time_milliseconds = 3;
+				optional int32 player_number = 4;
+				optional .dto.multi_game_result.MultiGameCommonUserResult common_user_result = 100;
+			}
+
+			optional string music_id = 1;
+			repeated .dto.multi_game_result.LiveVersusResult.UserResult user_results = 2;
+			optional .enums.LiveVersusModeType mode_type = 3;
+			optional string music_creative_chart_id = 4;
+			optional int64 live_finish_time_unix_milli = 5;
 		}
 
 		message MiniGameChaseResult {
@@ -1409,7 +1461,6 @@ message entity {
 			}
 
 			optional string id = 1;
-			optional string name_lang_id = 2;
 			optional int32 order = 999;
 			repeated .entity.master.CustomPalettePresetLayoutGroup.CustomPalettePresetLayout custom_palette_preset_layouts = 1000;
 		}
@@ -1487,7 +1538,6 @@ message entity {
 			optional int32 level = 2;
 			optional string description_lang_id = 3;
 			optional string unlock_condition_group_id = 5;
-			optional int32 order = 999;
 			repeated .common.Consumption consumptions = 1000;
 		}
 
@@ -2012,6 +2062,23 @@ message entity {
 			optional int32 priority = 999;
 		}
 
+		message LiveTowerExtraStage {
+			optional string live_tower_id = 1;
+			optional int64 base_clear_score = 2;
+			optional int64 clear_score_increment_per_level = 3;
+			optional string live_tower_extra_stage_rotation_group_id = 4;
+			optional int64 base_live_deck_evaluation_value_benchmark = 8;
+			repeated .common.Reward clear_rewards = 1000;
+		}
+
+		message LiveTowerExtraStageRotation {
+			optional string group_id = 1;
+			optional int32 number = 2;
+			repeated string music_ids = 3;
+			repeated string bonus_character_ids = 4;
+			optional int32 bonus_character_score_up_permil_up = 5;
+		}
+
 		message LiveTowerStage {
 			optional string live_tower_id = 1;
 			optional int32 number = 2;
@@ -2509,8 +2576,6 @@ message entity {
 
 		message ParkHighLow {
 			optional string id = 1;
-			optional .enums.ResourceType consumption_resource_type = 3;
-			optional string consumption_resource_id = 4;
 			optional int64 consumption_quantity = 5;
 			optional int64 max_reward_quantity = 6;
 			optional int64 daily_max_reward_quantity = 7;
@@ -2523,7 +2588,6 @@ message entity {
 			optional .enums.ParkHighLowHandType type = 2;
 			optional string name_lang_id = 3;
 			optional int64 reward_quantity_up_permil_multiply = 4;
-			optional .enums.ParkHighLowHandAppealType appeal_type = 5;
 		}
 
 		message ParkLottery {
@@ -2581,10 +2645,8 @@ message entity {
 			optional string after_park_talk_group_id = 7;
 			optional string facility_id = 8;
 			optional int32 facility_level = 9;
-			optional string present_reward_group_id = 10;
 			optional string park_character_shop_id = 11;
 			optional string park_lottery_id = 12;
-			optional string character_park_quest_id = 13;
 			optional string park_high_low_id = 14;
 			optional string exchange_booth_group_id = 15;
 			optional string mini_game_reward_up_stamina_conversion_id = 16;
@@ -3031,6 +3093,18 @@ message entity {
 			optional int32 multi_game_random_match_re_enter_max_retry_count = 1433;
 			optional int32 multi_game_discommunication_time_limit_milliseconds = 1434;
 			optional int32 multi_game_live_cooperation_asset_download_time_limit_milliseconds = 1435;
+			optional int32 multi_game_live_versus_max_user_count = 1436;
+			optional int32 multi_game_live_versus_battle_gauge_max_score = 1441;
+			optional int64 multi_game_live_versus_battle_deck_power = 1442;
+			optional int32 multi_game_live_versus_room_name_max_length = 1443;
+			optional int32 multi_game_live_versus_private_room_min_user_count = 1444;
+			optional int32 multi_game_live_versus_exit_time_limit_seconds = 1445;
+			optional int32 multi_game_live_versus_member_decidable_min_user_count = 1446;
+			optional int32 multi_game_live_versus_discommunication_time_limit_milliseconds = 1447;
+			optional int32 multi_game_live_versus_asset_download_time_limit_milliseconds = 1448;
+			optional int32 multi_game_live_versus_music_selection_time_limit_seconds = 1449;
+			optional int32 multi_game_live_versus_music_creative_chart_selection_time_limit_seconds = 1450;
+			optional int32 multi_game_live_versus_music_difficulty_selection_time_limit_seconds = 1451;
 			optional int32 music_list_highest_score_rating_rank_limit = 1501;
 			optional int32 music_highest_score_rating_ranking_aggregation_target_hour = 1504;
 			optional int32 music_highest_score_rating_ranking_aggregation_target_minute = 1505;
@@ -3056,6 +3130,7 @@ message entity {
 			optional int32 skill_tree_preset_name_max_length = 1622;
 			optional int32 skill_tree_preset_user_memo_max_length = 1623;
 			optional int32 skill_tree_preset_max_count = 1624;
+			optional int32 skill_tree_released_node_progress_bar_max_count_lower_limit = 1625;
 			optional int32 work_slot_reset_interval_hours = 1700;
 			optional int32 work_slot_power_debounce_milliseconds = 1701;
 			optional int32 work_local_push_cool_time_minutes = 1702;
@@ -3088,6 +3163,7 @@ message entity {
 			optional int32 music_creative_chart_live_result_note_count_tolerance = 2138;
 			optional int32 music_creative_chart_estimated_difficulty_value_upper_tolerance = 2139;
 			optional int32 music_creative_chart_estimated_difficulty_value_lower_tolerance = 2140;
+			optional int32 music_creative_chart_creator_comment_max_length = 2141;
 			optional int32 marathon_recommend_deck_bonus_permil_multiply = 2402;
 			optional int32 notification_list_api_call_interval_minute = 2500;
 			optional bool is_enable_realtime_notification = 2501;
@@ -3673,6 +3749,7 @@ message entity {
 			optional string gacha_button_id = 2;
 			optional int32 draw_count = 3;
 			optional int64 last_draw_time = 4;
+			optional int64 read_time = 5;
 		}
 
 		message UserInstantTips {
@@ -3740,6 +3817,7 @@ message entity {
 			optional string live_tower_id = 2;
 			optional int32 cleared_stage_number = 3;
 			optional .enums.MusicDifficultyType last_played_music_difficulty_type = 4;
+			optional int32 cleared_extra_stage_level = 5;
 		}
 
 		message UserMiniGame {
@@ -4509,7 +4587,6 @@ message enums {
 		ConditionType_CONDITION_TYPE_PARK_FISHING_ROD_LEVEL = 907;
 		ConditionType_CONDITION_TYPE_PARK_FISHING_BAIT_COUNT = 908;
 		ConditionType_CONDITION_TYPE_PARK_TIME_POINT = 909;
-		ConditionType_CONDITION_TYPE_PARK_FISHING_BAIT_GET = 910;
 		ConditionType_CONDITION_TYPE_FACILITY_LEVEL = 1000;
 		ConditionType_CONDITION_TYPE_CHARACTER_SKILL_TREE_NODE_RELEASE_COUNT = 1100;
 		ConditionType_CONDITION_TYPE_MISSION_PROGRESS = 1200;
@@ -4668,6 +4745,7 @@ message enums {
 		ErrorCode_ERROR_CODE_MULTI_GAME_PRIVATE_ROOM_ENTER_COUNT_RATE_LIMIT_EXCEEDED = 3012;
 		ErrorCode_ERROR_CODE_MULTI_GAME_NON_MATCHED_USER = 3013;
 		ErrorCode_ERROR_CODE_MULTI_GAME_RESULT_DATA_NOT_FOUND_RETRY = 3014;
+		ErrorCode_ERROR_CODE_MULTI_GAME_LIVE_VERSUS_DECIDE_ROOM_NAME_COUNT_RATE_LIMIT_EXCEEDED = 3015;
 		ErrorCode_ERROR_CODE_PAYMENT_NOT_REGISTERED_BIRTHDAY = 4001;
 		ErrorCode_ERROR_CODE_PAYMENT_INVALID_BIRTHDAY = 4101;
 		ErrorCode_ERROR_CODE_PAYMENT_EXCEED_MAX_PAID_STONE_QUANTITY = 4102;
@@ -4737,6 +4815,8 @@ message enums {
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_MUSIC_SHOP = 8;
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_EVENT = 9;
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_LIVE_TOWER = 10;
+		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_LIVE_COOPERATION = 11;
+		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_LIVE_VERSUS = 12;
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_JUMP_ROPE = 1000;
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_CIRCUIT = 1001;
 		FeatureMaintenanceType_FEATURE_MAINTENANCE_TYPE_COOKING_PUZZLE = 1002;
@@ -5082,6 +5162,8 @@ message enums {
 		LiveMultiMusicSelectionType_LIVE_MULTI_MUSIC_SELECTION_TYPE_SPECIFIED = 1;
 		LiveMultiMusicSelectionType_LIVE_MULTI_MUSIC_SELECTION_TYPE_AUTO = 2;
 		LiveMultiMusicSelectionType_LIVE_MULTI_MUSIC_SELECTION_TYPE_PICKUP = 3;
+		LiveMultiMusicSelectionType_LIVE_MULTI_MUSIC_SELECTION_TYPE_DELEGATE_TO_HOST = 4;
+		LiveMultiMusicSelectionType_LIVE_MULTI_MUSIC_SELECTION_TYPE_RANDOM = 5;
 	}
 
 	enum LiveNoteJudgementType {
@@ -5131,9 +5213,12 @@ message enums {
 		LivePlayType_LIVE_PLAY_TYPE_SINGLE = 1;
 		LivePlayType_LIVE_PLAY_TYPE_MULTI_LIVE_COOPERATION_RANDOM_MATCH = 2;
 		LivePlayType_LIVE_PLAY_TYPE_MULTI_LIVE_COOPERATION_GRADE_MATCH = 3;
+		LivePlayType_LIVE_PLAY_TYPE_MULTI_LIVE_VERSUS = 4;
 		LivePlayType_LIVE_PLAY_TYPE_SINGLE_MUSIC_CREATIVE_CHART = 100;
 		LivePlayType_LIVE_PLAY_TYPE_SINGLE_PARK_QUEST_LIVE = 200;
 		LivePlayType_LIVE_PLAY_TYPE_SINGLE_LIVE_TOWER = 300;
+		LivePlayType_LIVE_PLAY_TYPE_SINGLE_LIVE_PRACTICE = 400;
+		LivePlayType_LIVE_PLAY_TYPE_SINGLE_LIVE_PRACTICE_MUSIC_CREATIVE_CHART = 401;
 	}
 
 	enum LiveResultType {
@@ -5185,6 +5270,15 @@ message enums {
 		LiveTowerType_LIVE_TOWER_TYPE_UNKNOWN = 0;
 		LiveTowerType_LIVE_TOWER_TYPE_PERMANENT = 1;
 		LiveTowerType_LIVE_TOWER_TYPE_EVENT = 2;
+	}
+
+	enum LiveVersusModeType {
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_UNKNOWN = 0;
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_BATTLE = 1;
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_CASUAL_TOURNAMENT = 2;
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_SERIOUS_TOURNAMENT = 3;
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_SURVIVAL = 4;
+		LiveVersusModeType_LIVE_VERSUS_MODE_TYPE_MISS_COUNT = 5;
 	}
 
 	enum LoadingDisplayType {
@@ -5354,6 +5448,7 @@ message enums {
 		MissionType_MISSION_TYPE_ABSOLUTE_SHOGI_PIECE_TAKE_COUNT = 1053;
 		MissionType_MISSION_TYPE_ABSOLUTE_SHOGI_PIECE_TAKEN_COUNT = 1054;
 		MissionType_MISSION_TYPE_ABSOLUTE_LIVE_TOWER_STAGE_CLEAR_COUNT = 1055;
+		MissionType_MISSION_TYPE_ABSOLUTE_LIVE_TOWER_EXTRA_STAGE_CLEAR_LEVEL = 1056;
 		MissionType_MISSION_TYPE_CONDITION_SATISFY = 2000;
 	}
 
@@ -5394,6 +5489,7 @@ message enums {
 	enum MultiGameType {
 		MultiGameType_MULTI_GAME_TYPE_UNKNOWN = 0;
 		MultiGameType_MULTI_GAME_TYPE_LIVE_COOPERATION = 1001;
+		MultiGameType_MULTI_GAME_TYPE_LIVE_VERSUS = 1002;
 		MultiGameType_MULTI_GAME_TYPE_MINI_GAME_JUMP_ROPE = 2001;
 		MultiGameType_MULTI_GAME_TYPE_MINI_GAME_CIRCUIT = 2002;
 		MultiGameType_MULTI_GAME_TYPE_MINI_GAME_COMBO_CARD_GAME = 2003;
@@ -5454,6 +5550,7 @@ message enums {
 		MusicCreativeChartType_MUSIC_CREATIVE_CHART_TYPE_UNKNOWN = 0;
 		MusicCreativeChartType_MUSIC_CREATIVE_CHART_TYPE_MULTI_FINGER = 1;
 		MusicCreativeChartType_MUSIC_CREATIVE_CHART_TYPE_DAMAGE_NOTE = 2;
+		MusicCreativeChartType_MUSIC_CREATIVE_CHART_TYPE_NOTE_SPEED_MULTIPLIER_CHANGE = 3;
 	}
 
 	enum MusicDifficultyType {
@@ -5636,12 +5733,6 @@ message enums {
 		ParkFishingFishWeightType_PARK_FISHING_FISH_WEIGHT_TYPE_NORMAL = 1;
 		ParkFishingFishWeightType_PARK_FISHING_FISH_WEIGHT_TYPE_SILVER = 2;
 		ParkFishingFishWeightType_PARK_FISHING_FISH_WEIGHT_TYPE_GOLD = 3;
-	}
-
-	enum ParkHighLowHandAppealType {
-		ParkHighLowHandAppealType_PARK_HIGH_LOW_HAND_APPEAL_TYPE_UNKNOWN = 0;
-		ParkHighLowHandAppealType_PARK_HIGH_LOW_HAND_APPEAL_TYPE_CHANCE = 1;
-		ParkHighLowHandAppealType_PARK_HIGH_LOW_HAND_APPEAL_TYPE_BIG_CHANCE = 2;
 	}
 
 	enum ParkHighLowHandType {
@@ -6382,6 +6473,24 @@ message enums {
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_MUSIC_CREATIVE_CHART_BEFORE_STARTING_UI_IN = 299;
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_MUSIC_CREATIVE_CHART_BEFORE_STARTING_UI_OUT = 300;
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_COMMON_STAGE_RELEASE = 301;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_IN_GAME_TRANSITION = 302;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_MUSIC_CREATIVE_CHART_LOTTERY = 303;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_MUSIC_CREATIVE_CHART_LOTTERY_RANDOM = 304;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_MODE_SELECT_IN = 305;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_MODE_CHANGE = 306;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_MODE_TAP = 307;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_THUMBNAIL_IN = 308;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_PLAYER_ICON_IN = 309;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_PLAYER_ICON_OUT = 310;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_IN = 311;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_RANKING = 312;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_IN_GAME_TRANSITION_OUT = 313;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_MEDAL_1_2 = 314;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_MEDAL_3 = 315;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_MEDAL_4 = 316;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_VERSUS_RESULT_MEDAL_5 = 317;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_TOWER_EXTRA_STAGE_RELEASE = 318;
+		SystemSoundType_SYSTEM_SOUND_TYPE_SE_SYSTEM_ANIMATION_LIVE_TOWER_EXTRA_STAGE_LEVEL_UP = 319;
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_JUMP_ROPE_ROPE_1 = 10000;
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_JUMP_ROPE_ROPE_2 = 10001;
 		SystemSoundType_SYSTEM_SOUND_TYPE_SE_JUMP_ROPE_JUMP = 10002;
@@ -6765,6 +6874,7 @@ message enums {
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_NOTE_HEIGHT = 115;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_LANE_WIDTH = 116;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_LANE_DIVISION_COUNT = 117;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_AUTO_RETRY = 118;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_SKIN_NOTE = 200;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_SKIN_HEADER = 201;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_SKIN_LANE = 202;
@@ -6802,9 +6912,25 @@ message enums {
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_GRAPHICS_QUALITY = 420;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_TAP_EFFECT = 421;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_SPECIAL_SKILL_TIMING_DISPLAY = 422;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_SKIP_RETRY_PERFORMANCE = 423;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_PERFECT_PLUS_DISPLAY = 424;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_TECHNICAL_ACHIEVEMENT_RATE_DISPLAY = 425;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_TIMING_JUDGEMENT_DETAIL_DISPLAY = 426;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_PAUSE_BUTTON = 427;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_CONNECTION_STATUS_DISPLAY = 428;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_CONNECTION_STATUS_COLOR = 429;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_DETAIL_CONNECTION_STATUS_POSITION = 430;
 		TipsHintType_TIPS_HINT_TYPE_MINI_GAME_REWARD_UP_STAMINA = 500;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_KEY_CONFIG_LANE = 600;
 		TipsHintType_TIPS_HINT_TYPE_LIVE_OPTION_KEY_CONFIG_OTHER = 699;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_OPTION_PLAYER_LIST = 700;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_OPTION_RANKING_HEADER = 701;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_OPTION_RANKING_LANE = 702;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_OPTION_SCORE_LANE = 703;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_OPTION_SCORE_DIFFERENCE = 704;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_MODE_SELECT = 705;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_ROOM_SETTING = 706;
+		TipsHintType_TIPS_HINT_TYPE_LIVE_VERSUS_USER_SETTING = 707;
 		TipsHintType_TIPS_HINT_TYPE_CARD_DETAIL_SKILL_TREE_CONNECT_EFFECT = 1000;
 		TipsHintType_TIPS_HINT_TYPE_CARD_LIST_LIVE_DECK_POWER_PERMIRIAD_UP_BY_LEVEL_UP = 1001;
 		TipsHintType_TIPS_HINT_TYPE_CARD_DETAIL_LEVEL_UP = 1002;
@@ -6896,6 +7022,8 @@ message enums {
 		TutorialType_TUTORIAL_TYPE_MUSIC_CREATIVE_CHART = 21;
 		TutorialType_TUTORIAL_TYPE_LIVE_TOWER = 22;
 		TutorialType_TUTORIAL_TYPE_LIVE_TOWER_EVENT = 23;
+		TutorialType_TUTORIAL_TYPE_LIVE_NEGATIVE_SCROLL_SPEED = 24;
+		TutorialType_TUTORIAL_TYPE_LIVE_PRACTICE = 25;
 		TutorialType_TUTORIAL_TYPE_EXCHANGE_AREA01 = 501;
 		TutorialType_TUTORIAL_TYPE_EXCHANGE_AREA02_TRAINING_ITEM = 502;
 		TutorialType_TUTORIAL_TYPE_COOKING_PUZZLE = 1001;
@@ -6906,6 +7034,7 @@ message enums {
 		TutorialType_TUTORIAL_TYPE_SPLASH_BALL = 1006;
 		TutorialType_TUTORIAL_TYPE_SHOGI = 1008;
 		TutorialType_TUTORIAL_TYPE_MINI_GAME_CONVERT_REWARD_UP_STAMINA_AREA02_BET_COIN = 1101;
+		TutorialType_TUTORIAL_TYPE_MINI_GAME_TRIAL_PLAY = 1102;
 		TutorialType_TUTORIAL_TYPE_MULTI_GAME_LIVE = 1501;
 		TutorialType_TUTORIAL_TYPE_MULTI_GAME_MINI_GAME = 1502;
 		TutorialType_TUTORIAL_TYPE_PARK_MAP = 2001;
@@ -8052,6 +8181,7 @@ message rpc {
 		}
 
 		message ChaseMatchRandomRequest {
+			optional bool is_trial_play = 1;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -8119,6 +8249,7 @@ message rpc {
 
 		message CircuitMatchRandomRequest {
 			optional int64 bet_coin_quantity = 1;
+			optional bool is_trial_play = 2;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -8175,6 +8306,7 @@ message rpc {
 
 		message ComboCardGameMatchRandomRequest {
 			optional int64 bet_coin_quantity = 1;
+			optional bool is_trial_play = 2;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -8250,6 +8382,7 @@ message rpc {
 			optional string cooking_puzzle_id = 1;
 			optional int32 reward_up_stamina_consumption_quantity = 2;
 			optional string character_id = 3;
+			optional bool is_trial_play = 4;
 		}
 
 		message CookingPuzzleFinishRequest {
@@ -8456,6 +8589,7 @@ message rpc {
 					repeated .rpc.api.EventListEventInfoResponse.EventInfo.MarathonInfo.MarathonChapter marathon_chapters = 4;
 					optional bool is_marathon_score_ranking_disable = 5;
 					optional .enums.TipsHintType tips_hint_type = 6;
+					optional string common_marathon_event_badge_item_id = 7;
 				}
 
 				optional string event_id = 1;
@@ -8710,6 +8844,8 @@ message rpc {
 			optional string promotion_text = 28;
 			optional string promotion_sub_text = 29;
 			optional int32 term_limited_hours = 30;
+			optional string card_select_view_title = 31;
+			optional bool is_unread = 32;
 		}
 
 		message GachaListResponseCardSelect {
@@ -8855,6 +8991,11 @@ message rpc {
 			optional string description = 5;
 			optional int64 posted_time = 6;
 			optional int64 limit_time = 7;
+		}
+
+		message GiftTopRequest {
+			optional .enums.GiftSortType sort_type = 1;
+			optional bool is_desc = 2;
 		}
 
 		message GiftTopResponse {
@@ -9015,6 +9156,7 @@ message rpc {
 
 		message JumpRopeMatchRandomRequest {
 			optional string jump_rope_id = 1;
+			optional bool is_trial_play = 2;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -9037,6 +9179,7 @@ message rpc {
 			optional string jump_rope_id = 1;
 			optional int32 reward_up_stamina_consumption_quantity = 2;
 			optional string character_id = 3;
+			optional bool is_trial_play = 4;
 		}
 
 		message JumpRopeStartSingleResponse {
@@ -9199,6 +9342,7 @@ message rpc {
 
 		message LiveCreatePrivateRoomRequest {
 			optional bool is_auto_play_allowed = 1;
+			optional .enums.MultiGameType multi_game_type = 2;
 			optional .rpc.api.common.MultiGameCreatePrivateRoomInfo create_private_room_info = 1000;
 		}
 
@@ -9340,6 +9484,7 @@ message rpc {
 		message LiveRetryRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+			optional bool is_auto_retry = 3;
 		}
 
 		message LiveRetryResponse {
@@ -9350,6 +9495,16 @@ message rpc {
 		message LiveRetireRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+		}
+
+		message LiveStartPracticeRequest {
+			optional string music_id = 1;
+			optional .enums.MusicDifficultyType music_difficulty_type = 2;
+			optional string music_mv_category_id = 3;
+		}
+
+		message LiveFinishPracticeRequest {
+			optional int64 normal_speed_played_millisecond = 1;
 		}
 
 		message LiveDeckPosition {
@@ -9397,6 +9552,14 @@ message rpc {
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
+		message LiveStartPracticeResponse {
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message LiveFinishPracticeResponse {
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
 		message LiveTowerStartLiveRequest {
 			optional string live_tower_id = 1;
 			optional int32 stage_number = 2;
@@ -9407,6 +9570,7 @@ message rpc {
 			optional bool is_auto_play = 7;
 			optional .rpc.api.common.LiveSkinInfo skin_info = 8;
 			optional string music_mv_category_id = 9;
+			optional bool is_extra_stage = 10;
 		}
 
 		message LiveTowerStartLiveResponse {
@@ -9441,6 +9605,7 @@ message rpc {
 		message LiveTowerRetryLiveRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+			optional bool is_auto_retry = 3;
 		}
 
 		message LiveTowerRetryLiveResponse {
@@ -9454,6 +9619,103 @@ message rpc {
 		}
 
 		message LiveTowerRetireLiveResponse {
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message LiveVersusDecideRoomNameRequest {
+			optional string room_name = 1;
+		}
+
+		message LiveVersusStartMultiLiveRequest {
+			optional string self_selected_music_id = 1;
+			optional string picked_music_id = 2;
+			optional .enums.MusicDifficultyType music_difficulty_type = 3;
+			optional string character_id = 4;
+			optional int32 deck_number = 5;
+			optional .rpc.api.common.LiveSkinInfo skin_info = 6;
+			optional string music_mv_category_id = 7;
+			optional .enums.LiveMultiMusicSelectionType picked_music_selection_type = 8;
+			optional string picked_music_creative_chart_id = 9;
+			repeated .rpc.api.common.MultiGameStampSendInfo stamp_send_infos = 100;
+			repeated .rpc.api.common.MultiGameParkEmotionSendInfo park_emotion_send_infos = 101;
+			optional .enums.LiveVersusModeType versus_mode_type = 200;
+		}
+
+		message LiveVersusStartMultiLiveResponse {
+			optional int32 seed = 1;
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message LiveVersusFinishMultiLiveRequest {
+			optional string multi_game_result_id = 1;
+		}
+
+		message LiveVersusFinishMultiLiveResponse {
+			optional .rpc.api.LiveVersusFinishMultiLiveResult result = 1;
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message LiveVersusFinishDisconnectedMultiLiveRequest {
+			optional string multi_game_result_id = 1;
+			optional .dto.multi_game_result.LiveVersusResult result = 2;
+		}
+
+		message LiveVersusFinishDisconnectedMultiLiveResponse {
+			optional .rpc.api.LiveVersusFinishMultiLiveResult result = 1;
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message LiveVersusFinishMultiLiveResult {
+			message UserResult {
+				message BattleResult {
+					optional int64 score = 1;
+				}
+
+				message CasualTournamentResult {
+					optional int32 perfect_judge_achievement_ten_permyriad = 1;
+					optional int64 perfect_judge_score = 2;
+				}
+
+				message SeriousTournamentResult {
+					optional int32 technical_achievement_ten_permyriad = 1;
+					optional int64 technical_score = 2;
+				}
+
+				message SurvivalResult {
+					optional int32 remaining_life = 1;
+					optional int64 survival_time_milliseconds = 2;
+				}
+
+				message MissCountResult {
+					optional int32 miss_count = 1;
+				}
+
+				optional .rpc.api.common.BasicUserInfo user_info = 1;
+				optional int32 rank = 2;
+				optional int32 denominator = 3;
+				optional bool is_blocked_user = 4;
+				optional .enums.FriendStatusType friend_status_type = 5;
+				optional .enums.MusicDifficultyType music_difficulty_type = 6;
+				optional .common.LiveBaseResult result = 7;
+				optional .enums.LiveResultType result_type = 8;
+				optional bool is_disconnected = 9;
+				optional .rpc.api.LiveVersusFinishMultiLiveResult.UserResult.BattleResult battle_result = 10;
+				optional .rpc.api.LiveVersusFinishMultiLiveResult.UserResult.CasualTournamentResult casual_tournament_result = 11;
+				optional .rpc.api.LiveVersusFinishMultiLiveResult.UserResult.SeriousTournamentResult serious_tournament_result = 12;
+				optional .rpc.api.LiveVersusFinishMultiLiveResult.UserResult.SurvivalResult survival_result = 13;
+				optional .rpc.api.LiveVersusFinishMultiLiveResult.UserResult.MissCountResult miss_count_result = 14;
+			}
+
+			optional string music_id = 1;
+			optional .enums.LiveVersusModeType mode_type = 2;
+			repeated .rpc.api.LiveVersusFinishMultiLiveResult.UserResult user_results = 3;
+			repeated .common.Reward music_clear_count_rewards = 4;
+			repeated .common.Reward music_full_combo_rewards = 5;
+			repeated .common.Reward music_max_combo_count_phase_rewards = 6;
+			optional .rpc.api.common.MultiGameResultPrivateRoomInfo private_room_info = 7;
+		}
+
+		message LiveVersusDecideRoomNameResponse {
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -9605,6 +9867,7 @@ message rpc {
 				repeated .rpc.api.MarathonTopResponse.Marathon.MarathonTotalMusicHighestScoreRankingReward marathon_total_music_highest_score_ranking_rewards = 19;
 				optional bool is_marathon_score_ranking_disable = 20;
 				optional .enums.TipsHintType tips_hint_type = 21;
+				optional string common_marathon_event_badge_item_id = 22;
 			}
 
 			message RankingResult {
@@ -10112,6 +10375,7 @@ message rpc {
 			repeated string music_creative_chart_tag_ids = 5;
 			optional .enums.MusicCreativeChartPublishType publish_type = 6;
 			optional .enums.MusicCreativeChartQuoteAllowType quote_allow_type = 7;
+			optional string creator_comment = 8;
 			optional bool is_publish = 100;
 		}
 
@@ -10119,6 +10383,7 @@ message rpc {
 			optional string music_creative_chart_id = 1;
 			optional .enums.MusicCreativeChartPublishType publish_type = 2;
 			optional .enums.MusicCreativeChartQuoteAllowType quote_allow_type = 3;
+			optional string creator_comment = 4;
 		}
 
 		message MusicCreativeChartDeleteRequest {
@@ -10140,9 +10405,13 @@ message rpc {
 			optional string message = 3;
 		}
 
+		message MusicCreativeChartListOwnRequest {
+			repeated string room_member_public_user_ids = 1;
+		}
+
 		message MusicCreativeChartListOwnResponse {
 			message OwnChartInfo {
-				optional .rpc.api.common.MusicCreativeChartInfo chart_info = 1;
+				optional .common.MusicCreativeChartInfo chart_info = 1;
 				optional string chart_file_url = 2;
 				optional bool is_thumbnail_image_enabled = 3;
 				optional .enums.MusicCreativeChartQuoteAllowType quote_allow_type = 4;
@@ -10160,7 +10429,7 @@ message rpc {
 		}
 
 		message MusicCreativeChartListNewerResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
+			repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10169,7 +10438,7 @@ message rpc {
 		}
 
 		message MusicCreativeChartListFavoriteResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
+			repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10178,7 +10447,7 @@ message rpc {
 		}
 
 		message MusicCreativeChartListPlayHistoryResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
+			repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10192,22 +10461,23 @@ message rpc {
 		}
 
 		message MusicCreativeChartListByFriendResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
+			repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
 		message MusicCreativeChartListByCreatorResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfo chart_infos = 1;
+			repeated .common.MusicCreativeChartInfo chart_infos = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
 		message MusicCreativeChartGetByMusicCreativeChartIdRequest {
 			optional string music_creative_chart_id = 1;
 			optional bool is_quote_allowed_only = 2;
+			repeated string room_member_public_user_ids = 3;
 		}
 
 		message MusicCreativeChartGetByMusicCreativeChartIdResponse {
-			optional .rpc.api.common.MusicCreativeChartInfo chart_info = 1;
+			optional .common.MusicCreativeChartInfo chart_info = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10216,7 +10486,7 @@ message rpc {
 		}
 
 		message MusicCreativeChartListPopularResponse {
-			repeated .rpc.api.common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
+			repeated .common.MusicCreativeChartInfoMusicGrouping chart_info_music_groupings = 1;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10271,6 +10541,7 @@ message rpc {
 		message MusicCreativeChartRetryLiveSingleRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+			optional bool is_auto_retry = 3;
 		}
 
 		message MusicCreativeChartRetryLiveSingleResponse {
@@ -10281,6 +10552,20 @@ message rpc {
 		message MusicCreativeChartRetireLiveSingleRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+		}
+
+		message MusicCreativeChartStartPracticeRequest {
+			optional string music_creative_chart_id = 1;
+			optional string music_mv_category_id = 2;
+		}
+
+		message MusicCreativeChartStartPracticeResponse {
+			optional string chart_file_url = 1;
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message MusicCreativeChartFinishPracticeRequest {
+			optional int64 normal_speed_played_millisecond = 1;
 		}
 
 		message MusicCreativeChartStartPreviewRequest {
@@ -10346,6 +10631,10 @@ message rpc {
 		}
 
 		message MusicCreativeChartRetireLiveSingleResponse {
+			optional .rpc.api.common.Response common_response = 9999;
+		}
+
+		message MusicCreativeChartFinishPracticeResponse {
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10478,6 +10767,17 @@ message rpc {
 				optional string view_condition_group_id = 2;
 			}
 
+			message PaymentBanner {
+				optional string payment_banner_id = 1;
+				repeated .enums.GameScreenType game_screen_types = 2;
+				optional string asset_id = 3;
+				optional int64 start_time = 4;
+				optional int64 end_time = 5;
+				optional int64 priority = 6;
+				optional string condition_group_id = 7;
+				optional string external_url = 8;
+			}
+
 			message MusicStartupNotification {
 				optional string id = 1;
 				optional .enums.MusicStartupNotificationType type = 2;
@@ -10496,6 +10796,7 @@ message rpc {
 			repeated .rpc.api.ParkEnterResponse.MusicStartupNotification music_startup_notifications = 4;
 			optional .rpc.api.ParkEnterResponse.MaintenanceNoticeInfo maintenance_notice_info = 5;
 			repeated .enums.CheatFeatureType cheat_feature_restriction_types = 6;
+			repeated .rpc.api.ParkEnterResponse.PaymentBanner payment_banners = 7;
 			optional .rpc.api.common.Response common_response = 9999;
 		}
 
@@ -10890,6 +11191,7 @@ message rpc {
 		message ParkQuestRetryLiveRequest {
 			optional .common.LiveBaseResult result = 1;
 			optional int64 progress_millisecond = 2;
+			optional bool is_auto_retry = 3;
 		}
 
 		message ParkQuestRetryLiveResponse {
@@ -11610,6 +11912,7 @@ message rpc {
 
 		message ShogiMatchRandomRequest {
 			optional string shogi_id = 1;
+			optional bool is_trial_play = 2;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -11777,6 +12080,7 @@ message rpc {
 		}
 
 		message SplashBallMatchRandomRequest {
+			optional bool is_trial_play = 1;
 			optional .rpc.api.common.MultiGameMatchRandomInfo match_random_info = 1000;
 		}
 
@@ -12376,33 +12680,6 @@ message rpc {
 				optional int32 send_count = 2;
 			}
 
-			message MusicCreativeChartInfo {
-				optional string music_creative_chart_id = 1;
-				optional string music_id = 2;
-				optional string creator_user_name = 3;
-				optional bool is_favorite = 4;
-				optional string title = 5;
-				optional string thumbnail_image_url = 6;
-				optional int32 difficulty_value = 7;
-				repeated .enums.MusicCreativeChartType chart_types = 8;
-				repeated string music_creative_chart_tag_ids = 9;
-				optional int32 full_combo_note_count = 10;
-				optional int32 normal_note_count = 11;
-				optional int32 flick_note_count = 12;
-				optional int32 long_note_count = 13;
-				optional int64 like_count = 14;
-				optional int64 play_count = 15;
-				optional .enums.MusicCreativeChartPublishType publish_type = 16;
-				optional .enums.LiveResultType live_result_type = 17;
-				optional string preview_image_url = 18;
-				optional bool is_own = 19;
-			}
-
-			message MusicCreativeChartInfoMusicGrouping {
-				optional string music_id = 1;
-				repeated .rpc.api.common.MusicCreativeChartInfo chart_infos = 2;
-			}
-
 			message MusicCreativeChartCreatorInfo {
 				optional .rpc.api.common.BasicUserInfo user_info = 1;
 				optional int64 published_chart_count = 2;
@@ -12421,6 +12698,7 @@ message rpc {
 				repeated .enums.MusicCreativeChartType chart_types = 9;
 				repeated string music_creative_chart_tag_ids = 10;
 				repeated .enums.MusicCreativeChartType excluded_chart_types = 11;
+				repeated string room_member_public_user_ids = 12;
 			}
 
 			message ParkQuestCommonRequestParam {
@@ -12867,6 +13145,44 @@ message rpc {
 			optional .enums.LiveMultiMusicSelectionType selection_type = 3;
 		}
 
+		message MultiGameLivePickVersusMusicRequest {
+			repeated .rpc.multi_game_server_manager.LiveVersusUserSelectedMusic user_selected_musics = 1;
+			optional bool is_music_creative_chart_mode = 2;
+		}
+
+		message MultiGameLivePickVersusMusicResponse {
+			optional .rpc.multi_game_server_manager.LiveVersusUserSelectedMusic user_selected_music = 1;
+			repeated .rpc.multi_game_server_manager.LiveVersusUserSelectedMusic user_selected_musics = 2;
+			repeated .common.MusicCreativeChartInfo music_creative_chart_infos = 3;
+			optional string chart_file_url = 4;
+		}
+
+		message LiveVersusUserSelectedMusic {
+			optional string public_user_id = 1;
+			optional string music_id = 2;
+			optional string music_creative_chart_id = 3;
+			optional .enums.LiveMultiMusicSelectionType selection_type = 4;
+		}
+
+		message MultiGameLiveVersusPickMusicRequest {
+			repeated .rpc.multi_game_server_manager.MultiGameLiveVersusUserSelectedMusic user_selected_musics = 1;
+			optional bool is_music_creative_chart_mode = 2;
+		}
+
+		message MultiGameLiveVersusPickMusicResponse {
+			optional .rpc.multi_game_server_manager.MultiGameLiveVersusUserSelectedMusic user_selected_music = 1;
+			repeated .rpc.multi_game_server_manager.MultiGameLiveVersusUserSelectedMusic user_selected_musics = 2;
+			repeated .common.MusicCreativeChartInfo music_creative_chart_infos = 3;
+			optional string chart_file_url = 4;
+		}
+
+		message MultiGameLiveVersusUserSelectedMusic {
+			optional string public_user_id = 1;
+			optional string music_id = 2;
+			optional string music_creative_chart_id = 3;
+			optional .enums.LiveMultiMusicSelectionType selection_type = 4;
+		}
+
 		message CheckHealthResponse {
 			optional .enums.HealthCheckServingStatus status = 1;
 		}
@@ -13023,6 +13339,14 @@ message rpc {
 
 			repeated .rpc.multi_game_server_manager.MultiGameShogiListPieceCharacterResponse.UserPieceCharacter user_piece_characters = 1;
 		}
+
+		message NgWordCheckNgWordRequest {
+			optional string text = 1;
+		}
+
+		message NgWordCheckNgWordResponse {
+			optional bool is_ng_word_contained = 1;
+		}
 	}
 }
 
@@ -13164,7 +13488,7 @@ service rpc_api_Gacha {
 }
 
 service rpc_api_Gift {
-	rpc Top (.google.protobuf.Empty) returns (.rpc.api.GiftTopResponse);
+	rpc Top (.rpc.api.GiftTopRequest) returns (.rpc.api.GiftTopResponse);
 	rpc List (.rpc.api.GiftListRequest) returns (.rpc.api.GiftListResponse);
 	rpc Open (.rpc.api.GiftOpenRequest) returns (.rpc.api.GiftOpenResponse);
 	rpc ListHistory (.google.protobuf.Empty) returns (.rpc.api.GiftListHistoryResponse);
@@ -13223,6 +13547,8 @@ service rpc_api_Live {
 	rpc Continue (.rpc.api.LiveContinueRequest) returns (.rpc.api.LiveContinueResponse);
 	rpc Retry (.rpc.api.LiveRetryRequest) returns (.rpc.api.LiveRetryResponse);
 	rpc Retire (.rpc.api.LiveRetireRequest) returns (.rpc.api.LiveRetireResponse);
+	rpc StartPractice (.rpc.api.LiveStartPracticeRequest) returns (.rpc.api.LiveStartPracticeResponse);
+	rpc FinishPractice (.rpc.api.LiveFinishPracticeRequest) returns (.rpc.api.LiveFinishPracticeResponse);
 	rpc ListRecommendCharacterDeck (.rpc.api.LiveListRecommendCharacterDeckRequest) returns (.rpc.api.LiveListRecommendCharacterDeckResponse);
 }
 
@@ -13231,6 +13557,13 @@ service rpc_api_LiveTower {
 	rpc FinishLive (.rpc.api.LiveTowerFinishLiveRequest) returns (.rpc.api.LiveTowerFinishLiveResponse);
 	rpc RetryLive (.rpc.api.LiveTowerRetryLiveRequest) returns (.rpc.api.LiveTowerRetryLiveResponse);
 	rpc RetireLive (.rpc.api.LiveTowerRetireLiveRequest) returns (.rpc.api.LiveTowerRetireLiveResponse);
+}
+
+service rpc_api_LiveVersus {
+	rpc DecideRoomName (.rpc.api.LiveVersusDecideRoomNameRequest) returns (.rpc.api.LiveVersusDecideRoomNameResponse);
+	rpc StartMultiLive (.rpc.api.LiveVersusStartMultiLiveRequest) returns (.rpc.api.LiveVersusStartMultiLiveResponse);
+	rpc FinishMultiLive (.rpc.api.LiveVersusFinishMultiLiveRequest) returns (.rpc.api.LiveVersusFinishMultiLiveResponse);
+	rpc FinishDisconnectedMultiLive (.rpc.api.LiveVersusFinishDisconnectedMultiLiveRequest) returns (.rpc.api.LiveVersusFinishDisconnectedMultiLiveResponse);
 }
 
 service rpc_api_LoginBonus {
@@ -13313,7 +13646,7 @@ service rpc_api_MusicCreativeChart {
 	rpc Like (.rpc.api.MusicCreativeChartLikeRequest) returns (.rpc.api.MusicCreativeChartLikeResponse);
 	rpc SwitchFavorite (.rpc.api.MusicCreativeChartSwitchFavoriteRequest) returns (.rpc.api.MusicCreativeChartSwitchFavoriteResponse);
 	rpc Complain (.rpc.api.MusicCreativeChartComplainRequest) returns (.rpc.api.MusicCreativeChartComplainResponse);
-	rpc ListOwn (.google.protobuf.Empty) returns (.rpc.api.MusicCreativeChartListOwnResponse);
+	rpc ListOwn (.rpc.api.MusicCreativeChartListOwnRequest) returns (.rpc.api.MusicCreativeChartListOwnResponse);
 	rpc ListNewer (.rpc.api.MusicCreativeChartListNewerRequest) returns (.rpc.api.MusicCreativeChartListNewerResponse);
 	rpc ListFavorite (.rpc.api.MusicCreativeChartListFavoriteRequest) returns (.rpc.api.MusicCreativeChartListFavoriteResponse);
 	rpc ListPlayHistory (.rpc.api.MusicCreativeChartListPlayHistoryRequest) returns (.rpc.api.MusicCreativeChartListPlayHistoryResponse);
@@ -13329,6 +13662,8 @@ service rpc_api_MusicCreativeChart {
 	rpc FinishLiveSingle (.rpc.api.MusicCreativeChartFinishLiveSingleRequest) returns (.rpc.api.MusicCreativeChartFinishLiveSingleResponse);
 	rpc RetryLiveSingle (.rpc.api.MusicCreativeChartRetryLiveSingleRequest) returns (.rpc.api.MusicCreativeChartRetryLiveSingleResponse);
 	rpc RetireLiveSingle (.rpc.api.MusicCreativeChartRetireLiveSingleRequest) returns (.rpc.api.MusicCreativeChartRetireLiveSingleResponse);
+	rpc StartPractice (.rpc.api.MusicCreativeChartStartPracticeRequest) returns (.rpc.api.MusicCreativeChartStartPracticeResponse);
+	rpc FinishPractice (.rpc.api.MusicCreativeChartFinishPracticeRequest) returns (.rpc.api.MusicCreativeChartFinishPracticeResponse);
 	rpc StartPreview (.rpc.api.MusicCreativeChartStartPreviewRequest) returns (.rpc.api.MusicCreativeChartStartPreviewResponse);
 	rpc GetEarlyClearRankingInfo (.rpc.api.MusicCreativeChartGetEarlyClearRankingInfoRequest) returns (.rpc.api.MusicCreativeChartGetEarlyClearRankingInfoResponse);
 	rpc GetEarlyClearLiveDeck (.rpc.api.MusicCreativeChartGetEarlyClearLiveDeckRequest) returns (.rpc.api.MusicCreativeChartGetEarlyClearLiveDeckResponse);
@@ -13546,6 +13881,11 @@ service rpc_multi_game_server_manager_MultiGameCircuit {
 
 service rpc_multi_game_server_manager_MultiGameLive {
 	rpc PickMusic (.rpc.multi_game_server_manager.MultiGameLivePickMusicRequest) returns (.rpc.multi_game_server_manager.MultiGameLivePickMusicResponse);
+	rpc PickVersusMusic (.rpc.multi_game_server_manager.MultiGameLivePickVersusMusicRequest) returns (.rpc.multi_game_server_manager.MultiGameLivePickVersusMusicResponse);
+}
+
+service rpc_multi_game_server_manager_MultiGameLiveVersus {
+	rpc PickMusic (.rpc.multi_game_server_manager.MultiGameLiveVersusPickMusicRequest) returns (.rpc.multi_game_server_manager.MultiGameLiveVersusPickMusicResponse);
 }
 
 service rpc_multi_game_server_manager_MultiGameServerManager {
@@ -13568,4 +13908,8 @@ service rpc_multi_game_server_manager_MultiGameServerManager {
 
 service rpc_multi_game_server_manager_MultiGameShogi {
 	rpc ListPieceCharacter (.google.protobuf.Empty) returns (.rpc.multi_game_server_manager.MultiGameShogiListPieceCharacterResponse);
+}
+
+service rpc_multi_game_server_manager_NgWord {
+	rpc CheckNgWord (.rpc.multi_game_server_manager.NgWordCheckNgWordRequest) returns (.rpc.multi_game_server_manager.NgWordCheckNgWordResponse);
 }

@@ -141,6 +141,7 @@ service AccountMigration {
 		option (options.check_option.error).error_codes = ERROR_CODE_MIGRATION_BAN;
 		option (options.check_option.error).error_codes = ERROR_CODE_MIGRATION_FAILED;
 		option (options.check_option.error).error_codes = ERROR_CODE_MIGRATION_TARGET_NOT_FOUND;
+		option (options.check_option.error).error_codes = ERROR_CODE_PASSWORD_MIGRATION_FAILED_COUNT_LIMIT_EXCEEDED;
 	}
 
 	rpc LinkApple (.rpc.api.AccountMigrationLinkAppleRequest) returns (.rpc.api.AccountMigrationLinkAppleResponse) {
